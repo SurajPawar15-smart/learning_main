@@ -1,0 +1,198 @@
+Create a folder => django_test
+1. Project Overview
+Your project has two main parts:
+1) Project folder: learning → This contains the main Django project configuration.
+
+2) App folder: students → This is an app inside your Django project that handles student-related features.
+
+You also have:
+env → Virtual environment folder for Python packages.
+manage.py → Django command-line utility.
+db.sqlite3 → Default SQLite database created by Django.
+
+2. Virtual Environment: env
+Stores Python interpreter and installed packages.
+Keeps dependencies isolated from the system Python.
+Activate it before running Django commands:
+
+# Linux / Mac
+source env/bin/activate
+
+# Windows
+env\Scripts\activate
+
+3. Project Folder: learning
+This is your Django project configuration folder. When you run:
+django-admin startproject learning .
+
+Django creates this folder. Let’s look at the files:
+a) __init__.py
+Marks the folder as a Python package.
+Usually empty.
+
+b) settings.py
+Contains all project-level configurations.
+
+Examples:
+# Database config
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
+
+# Installed apps
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'students',  # your app
+]
+
+# Static files
+STATIC_URL = '/static/'
+
+c) urls.py
+Defines URL routing for the project.
+
+Example:
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('students/', include('students.urls')),  # include app URLs
+]
+
+d) views.py
+Rarely used in project folder; mainly in apps.
+Can contain global views if needed.
+
+e) asgi.py and wsgi.py
+ASGI: For asynchronous servers (e.g., WebSocket support).
+WSGI: For standard web servers (deployment).
+
+Example wsgi.py:
+import os
+from django.core.wsgi import get_wsgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'learning.settings')
+application = get_wsgi_application()
+
+4. App Folder: students
+This is a Django app that handles a specific feature: students.
+
+students/
+├── migrations/
+├── __init__.py
+├── admin.py
+├── apps.py
+├── models.py
+├── tests.py
+├── views.py
+
+a) __init__.py
+Marks the folder as a Python package.
+
+b) admin.py
+Registers your models to appear in Django admin panel.
+
+Example:
+from django.contrib import admin
+from .models import Student
+
+admin.site.register(Student)
+
+c) apps.py
+Configures app metadata.
+
+Example:
+from django.apps import AppConfig
+
+class StudentsConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'students'
+
+d) models.py
+Defines database tables using Python classes (ORM).
+
+Example:
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=100)
+    roll_no = models.IntegerField()
+    marks = models.FloatField()
+
+    def __str__(self):
+        return self.name
+
+Run migrations to create DB tables:
+python manage.py makemigrations
+python manage.py migrate
+
+e) views.py
+Handles logic for your app.
+
+Example:
+from django.shortcuts import render
+from .models import Student
+
+def student_list(request):
+    students = Student.objects.all()
+    return render(request, 'students/student_list.html', {'students': students})
+
+f) migrations/
+Stores database migration files created by Django.
+Example: 0001_initial.py → first migration to create tables.
+Never edit manually unless advanced usage.
+
+g) tests.py
+Write unit tests for your app.
+
+Example:
+from django.test import TestCase
+from .models import Student
+
+class StudentTest(TestCase):
+    def test_student_creation(self):
+        student = Student.objects.create(name='John', roll_no=1, marks=90)
+        self.assertEqual(student.name, 'John')
+
+5. Database: db.sqlite3
+Default database Django creates if no other DB is configured.
+SQLite file-based database for development.
+For production, use PostgreSQL/MySQL.
+
+6. Project Commands (manage.py)
+manage.py allows you to run commands for development and management:
+
+# Run development server
+python manage.py runserver
+
+# Make migrations for models
+python manage.py makemigrations
+
+# Apply migrations
+python manage.py migrate
+
+# Create superuser
+python manage.py createsuperuser
+
+# Open Django shell
+python manage.py shell
+
+7. Example Flow
+User requests /students/.
+URL routed via learning/urls.py → students/urls.py.
+students/views.py fetches data from students/models.py.
+Data passed to template (HTML) and rendered in browser.
+Admin can manage students in /admin/.
+
+=> Summary Diagram of Your Project Flow:
+User -> URL -> View -> Model (DB) -> View -> Template -> User
+
+Project folder (learning) → Global config.
+App folder (students) → Specific features.
+manage.py → CLI commands.
+db.sqlite3 → Database.

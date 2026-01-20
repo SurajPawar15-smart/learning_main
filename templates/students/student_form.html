@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{% if student %}Edit{% else %}Add{% endif %} Student</title>
+    </head>
+    <body>
+
+        <h2>{% if student %}Edit{% else %}Add{% endif %} Student</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>First Name</label>
+            <input type="text" name="first_name"
+                value="{{ student.first_name|default:'' }}" required>
+
+            <label>Last Name</label>
+            <input type="text" name="last_name"
+                value="{{ student.last_name|default:'' }}" required>
+
+            <label>Age</label>
+            <input type="number" name="age" value="{{ student.age|default:'' }}"
+                required>
+
+            <label>Grade</label>
+            <input type="text" name="grade"
+                value="{{ student.grade|default:'' }}" required>
+
+            <button type="submit">
+                {% if student %}Update{% else %}Save{% endif %}
+            </button>
+        </form>
+
+        <a href="{% url 'student_list' %}">⬅ Back</a>
+
+    </body>
+</html>
