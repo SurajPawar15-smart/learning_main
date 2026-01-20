@@ -40,7 +40,16 @@ def student_update(request, id):
     return render(request, 'students/student_form.html', {'student': student})
 
 # DELETE    
+# def student_delete(request, id):
+#     student = Student.objects.get(id=id)
+#     student.delete()
+#     return redirect('student_list')
+
 def student_delete(request, id):
-    student = Student.objects.get(id=id)
-    student.delete()
-    return redirect('student_list')
+    student = get_object_or_404(Student, id=id)
+
+    if request.method == "POST":
+        student.delete()
+        return redirect('student_list')
+
+    return render(request, 'students/student_confirm_delete.html', {'student': student})

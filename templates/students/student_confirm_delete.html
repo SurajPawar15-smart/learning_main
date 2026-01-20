@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Confirm Delete</title>
+    </head>
+    <body>
+
+        <h3>Are you sure you want to delete this record?</h3>
+
+        <p>
+            <strong>{{ student.first_name }} {{ student.last_name}}</strong><br>
+            Age: {{ student.age }}<br>
+            Grade: {{ student.grade }}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit">Yes, Delete</button>
+            <a href="{% url 'student_list' %}">Cancel</a>
+        </form>
+
+    </body>
+</html>
